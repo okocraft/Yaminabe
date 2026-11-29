@@ -35,7 +35,10 @@ command sender, and the sender is always the player who is changed.
   `PlayerGameModeChangeEvent` cause is `PLUGIN` instead of `COMMAND`.
 - The success message uses vanilla's `commands.gamemode.success.self` translation. Vanilla's broadcast of the feedback to
   operators (`sendCommandFeedback`) and the cancel message of a cancelled `PlayerGameModeChangeEvent` are not reproduced.
-  If another plugin cancels the change, no success message is shown.
+- As in vanilla, selecting the game mode you are already in, or having the change cancelled, is a failure: no message is
+  shown and the command result is `0` (relevant to `/execute store success` and `/execute if`). The result reflects
+  the actual change only when the change runs on the calling thread. If it has to be scheduled on the player's own
+  thread (Folia, when run from another region), the result only tells that the change was accepted.
 - Yaminabe does not manage game modes itself: it does not remember the position before entering spectator mode or
   teleport the player back when leaving it.
 

@@ -29,7 +29,7 @@ class PGameModeCommandPermissionTest {
     void setUp() {
         this.sender = Mockito.mock(Player.class);
         this.executor = Mockito.mock(Player.class);
-        Mockito.when(this.sender.getGameMode()).thenReturn(GameMode.CREATIVE);
+        Mockito.when(this.sender.getGameMode()).thenReturn(GameMode.SURVIVAL, GameMode.CREATIVE);
     }
 
     @Test
@@ -72,7 +72,7 @@ class PGameModeCommandPermissionTest {
     @Test
     void testExecuteAsCannotChangeAnotherPlayer() throws Exception {
         TestSources.grant(this.sender, PERMISSION + ".creative");
-        Mockito.when(this.executor.getGameMode()).thenReturn(GameMode.CREATIVE);
+        Mockito.when(this.executor.getGameMode()).thenReturn(GameMode.SURVIVAL);
 
         this.tester.execute(TestSources.of(this.sender, this.executor), "pgamemode creative");
 

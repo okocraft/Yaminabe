@@ -13,12 +13,15 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNullByDefault;
 
 import java.util.Arrays;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @NotNullByDefault
 final class PGameModeCommand {
 
     private static final String COMMAND_NAME = "pgamemode";
     private static final String PERMISSION = "yaminabe.command.pgamemode";
+
+    private static final int NOT_FINISHED = -1;
 
     private final EntityScheduler scheduler;
 
@@ -56,15 +59,31 @@ final class PGameModeCommand {
             return 0;
         }
 
-        return this.scheduler.execute(player, () -> {
+        AtomicInteger result = new AtomicInteger(NOT_FINISHED);
+
+        boolean accepted = this.scheduler.execute(player, () -> {
+            GameMode previous = player.getGameMode();
             player.setGameMode(mode.gameMode);
 
-            // Player#setGameMode returns nothing, so a PlayerGameModeChangeEvent cancelled by another plugin
-            // is only visible as the mode staying different.
-            if (player.getGameMode() == mode.gameMode) {
+            // Player#setGameMode returns nothing. Like vanilla, selecting the current mode or having the change
+            // cancelled via PlayerGameModeChangeEvent is a failure, and is only visible as the mode not moving.
+            boolean changed = previous != mode.gameMode && player.getGameMode() == mode.gameMode;
+
+            if (changed) {
                 player.sendMessage(successMessage(mode));
             }
-        }) ? 1 : 0;
+
+            result.set(changed ? 1 : 0);
+        });
+
+        if (!accepted) {
+            return 0;
+        }
+
+        // When the task ran on the calling thread, the result of the change is returned. When it had to be
+        // scheduled on the entity's thread, only the fact that it was accepted can be reported.
+        int finished = result.get();
+        return finished == NOT_FINISHED ? 1 : finished;
     }
 
     static Component successMessage(Mode mode) {

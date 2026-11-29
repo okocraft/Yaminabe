@@ -2,6 +2,8 @@ package net.okocraft.yaminabe.paper.command;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TranslatableComponent;
 import net.okocraft.yaminabe.paper.platform.EntityScheduler;
 import net.okocraft.yaminabe.paper.testsupport.CommandTester;
 import net.okocraft.yaminabe.paper.testsupport.TestSources;
@@ -14,6 +16,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mockito;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 class PGameModeCommandTest {
 
@@ -35,40 +41,79 @@ class PGameModeCommandTest {
         this.source = TestSources.of(this.player);
     }
 
+    /**
+     * Makes the mock behave like a player whose game mode really moves, unless the change is cancelled.
+     */
+    private void startIn(GameMode initial, boolean cancelled) {
+        AtomicReference<GameMode> current = new AtomicReference<>(initial);
+        Mockito.when(this.player.getGameMode()).thenAnswer(invocation -> current.get());
+        Mockito.doAnswer(invocation -> {
+            if (!cancelled && invocation.getArgument(0) != current.get()) {
+                current.set(invocation.getArgument(0));
+            }
+            return null;
+        }).when(this.player).setGameMode(Mockito.any());
+    }
+
     @ParameterizedTest
     @EnumSource(PGameModeCommand.Mode.class)
-    void testGameModeIsChanged(PGameModeCommand.Mode mode) throws Exception {
+    void testGameModeIsChangedFromAnotherMode(PGameModeCommand.Mode mode) throws Exception {
         String literal = mode.name().toLowerCase();
         GameMode gameMode = GameMode.valueOf(mode.name());
         TestSources.grant(this.player, PERMISSION + "." + literal);
-        Mockito.when(this.player.getGameMode()).thenReturn(gameMode);
+        this.startIn(gameMode == GameMode.SURVIVAL ? GameMode.CREATIVE : GameMode.SURVIVAL, false);
 
         Assertions.assertEquals(1, this.tester.execute(this.source, "pgamemode " + literal));
 
         Mockito.verify(this.player).setGameMode(gameMode);
+        Assertions.assertEquals(gameMode, this.player.getGameMode());
         Mockito.verify(this.player).sendMessage(PGameModeCommand.successMessage(mode));
     }
 
     @Test
-    void testSuccessMessageUsesVanillaTranslationKeys() {
-        var message = PGameModeCommand.successMessage(PGameModeCommand.Mode.CREATIVE);
+    void testSelectingCurrentGameModeFails() throws Exception {
+        TestSources.grant(this.player, PERMISSION + ".creative");
+        this.startIn(GameMode.CREATIVE, false);
 
-        Assertions.assertEquals("commands.gamemode.success.self", ((net.kyori.adventure.text.TranslatableComponent) message).key());
-        Assertions.assertEquals(
-            "gameMode.creative",
-            ((net.kyori.adventure.text.TranslatableComponent) ((net.kyori.adventure.text.TranslatableComponent) message).arguments().getFirst().asComponent()).key()
-        );
+        Assertions.assertEquals(0, this.tester.execute(this.source, "pgamemode creative"));
+
+        Mockito.verify(this.player, Mockito.never()).sendMessage(Mockito.any(Component.class));
     }
 
     @Test
-    void testNoSuccessMessageWhenChangeWasCancelled() throws Exception {
+    void testCancelledChangeFails() throws Exception {
         TestSources.grant(this.player, PERMISSION + ".creative");
-        Mockito.when(this.player.getGameMode()).thenReturn(GameMode.SURVIVAL);
+        this.startIn(GameMode.SURVIVAL, true);
 
-        this.tester.execute(this.source, "pgamemode creative");
+        Assertions.assertEquals(0, this.tester.execute(this.source, "pgamemode creative"));
 
         Mockito.verify(this.player).setGameMode(GameMode.CREATIVE);
-        Mockito.verify(this.player, Mockito.never()).sendMessage(Mockito.any(net.kyori.adventure.text.Component.class));
+        Assertions.assertEquals(GameMode.SURVIVAL, this.player.getGameMode());
+        Mockito.verify(this.player, Mockito.never()).sendMessage(Mockito.any(Component.class));
+    }
+
+    @Test
+    void testScheduledChangeReportsAcceptance() throws Exception {
+        TestSources.grant(this.player, PERMISSION + ".creative");
+        this.startIn(GameMode.SURVIVAL, false);
+        List<Runnable> queued = new ArrayList<>();
+        var tester = CommandTester.of(PGameModeCommand.createPGameModeCommand((entity, task) -> queued.add(task)));
+
+        Assertions.assertEquals(1, tester.execute(this.source, "pgamemode creative"));
+        Mockito.verify(this.player, Mockito.never()).setGameMode(Mockito.any());
+
+        queued.getFirst().run();
+
+        Mockito.verify(this.player).setGameMode(GameMode.CREATIVE);
+        Mockito.verify(this.player).sendMessage(PGameModeCommand.successMessage(PGameModeCommand.Mode.CREATIVE));
+    }
+
+    @Test
+    void testSuccessMessageUsesVanillaTranslationKeys() {
+        var message = (TranslatableComponent) PGameModeCommand.successMessage(PGameModeCommand.Mode.CREATIVE);
+
+        Assertions.assertEquals("commands.gamemode.success.self", message.key());
+        Assertions.assertEquals("gameMode.creative", ((TranslatableComponent) message.arguments().getFirst().asComponent()).key());
     }
 
     @Test
