@@ -85,6 +85,8 @@ final class CommandMessages {
     static final MessageKey.Arg2<String, String> PTIME_QUERY_FIXED = DEFINER.define(PREFIX + "ptime.query-fixed", "<aqua><player></aqua><gray>: fixed at <aqua><time></aqua>").with(player -> Argument.string("player", player), time -> Argument.string("time", time));
     static final MessageKey.Arg2<String, String> PTIME_QUERY_RELATIVE = DEFINER.define(PREFIX + "ptime.query-relative", "<aqua><player></aqua><gray>: relative offset <aqua><offset></aqua>").with(player -> Argument.string("player", player), offset -> Argument.string("offset", offset));
 
+    static final MessageKey.Arg1<String> PGAMEMODE_PLAYER_ONLY = DEFINER.define(PREFIX + "pgamemode.player-only", "<red>Only in-game players can use <aqua><command></aqua><red>.").with(command -> Argument.string("command", command));
+
     static final MessageKey PWEATHER_TARGET_REQUIRED = DEFINER.define(PREFIX + "pweather.target-required", "<red>Targets must be specified when the command is not executed as a player.");
     static final MessageKey PWEATHER_NO_TARGETS = DEFINER.define(PREFIX + "pweather.no-targets", "<red>No target players are available.");
     static final MessageKey PWEATHER_OTHERS_PREVENTED = DEFINER.define(PREFIX + "pweather.others-prevented", "<red>You are not allowed to manage other players' weather.");
