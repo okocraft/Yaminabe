@@ -68,6 +68,9 @@ Planned to port. Aliases still need to be decided per the policy in `CLAUDE.md`.
   belongs to `/whois` here, or `/realname` should be added to the plan.
 - **`/gamemode`**: `/gamemode` itself exists in vanilla. Only the short aliases (`gm`, `gmc`, ...) and the
   permission-per-mode model are the actual value; the scope of the port should be decided on that basis.
+  [`/pgamemode`](paper/command/pgamemode.md) is only a partial implementation of this, not a full port of `/gamemode`:
+  it changes the sender's own game mode with per-mode permissions, and has no target argument or short aliases.
+  `/gamemode` therefore stays planned.
 - **`/vanish`**, **`/nick`**, **`/afk`**: these affect chat and the player list, so they need to be aligned with
   whatever plugin currently owns chat formatting and the tab list.
 

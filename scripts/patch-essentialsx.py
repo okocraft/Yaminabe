@@ -47,6 +47,7 @@ YAMINABE_COMMAND_LABELS = frozenset({
     "itemlore", "lore", "ilore",
     "itemname", "iname",
     "loom",
+    "pgamemode",
     "ptime",
     "pweather",
     "sign", "editsign",

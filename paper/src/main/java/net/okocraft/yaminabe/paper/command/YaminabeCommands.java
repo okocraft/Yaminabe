@@ -99,6 +99,7 @@ public final class YaminabeCommands {
         commands.register(ItemCommand.createItemCommand(), ItemCommand.getAliases());
         commands.register(ItemLoreCommand.createItemLoreCommand(), ItemLoreCommand.getAliases());
         commands.register(ItemNameCommand.createItemNameCommand(), ItemNameCommand.getAliases());
+        commands.register(PGameModeCommand.createPGameModeCommand(entityScheduler));
         commands.register(PTimeCommand.createPTimeCommand(entityScheduler));
         commands.register(PWeatherCommand.createPWeatherCommand(entityScheduler));
         commands.register(SignCommand.createSignCommand(scheduler), SignCommand.getAliases());

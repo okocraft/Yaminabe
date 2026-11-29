@@ -16,6 +16,7 @@ Commands provided by Yaminabe on Paper/Folia.
 | [`/itemlore`](itemlore.md)                 | `lore`, `ilore` | Edits the lore of the item in the main hand.      |
 | [`/itemname`](itemname.md)                 | `iname`         | Renames the item in the main hand.                |
 | [`/loom`](loom.md)                         | -               | Opens a loom menu without the block.              |
+| [`/pgamemode`](pgamemode.md)               | -               | Changes your own game mode.                       |
 | [`/ptime`](ptime.md)                       | -               | Fixes player-specific client time.                |
 | [`/pweather`](pweather.md)                 | -               | Fixes player-specific client weather.             |
 | [`/sign`](sign.md)                         | `editsign`      | Edits a sign in the world.                        |
