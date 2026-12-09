@@ -1,27 +1,31 @@
 plugins {
-    alias(libs.plugins.bundler)
-    alias(libs.plugins.run.velocity)
+    alias(libs.plugins.velocityPlugin)
 }
 
 apply(from = rootProject.file("gradle/merge-languages.gradle.kts"))
 
-jcommon {
-    setupPaperRepository()
+repositories {
+    mavenCentral()
+}
+
+velocityPlugin {
+    velocity(libs.velocity)
+    jarName = "Yaminabe-Velocity-${project.version}"
+}
+
+tests {
+    junit(libs.junit.bom)
+    mockito(libs.mockito)
 }
 
 dependencies {
     implementation(projects.yaminabeCommon)
-    compileOnly(libs.velocity)
-    testImplementation(libs.velocity)
-}
 
-bundler {
-    copyToRootBuildDirectory("Yaminabe-Velocity-${project.version}")
-    replacePluginVersionForVelocity(project.version)
-}
+    testImplementation(libs.junit.jupiter)
 
-tasks {
-    runVelocity {
-        velocityVersion(libs.versions.velocity.get())
-    }
+    testImplementation(libs.adventure.api)
+    testImplementation(libs.adventure.minimessage)
+    testImplementation(libs.brigadier)
+    testImplementation(libs.configurate.yaml)
+    testRuntimeOnly(libs.slf4j.simple)
 }

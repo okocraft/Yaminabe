@@ -1,25 +1,37 @@
 plugins {
-    alias(libs.plugins.bundler)
-    alias(libs.plugins.paperweight.userdev)
-    alias(libs.plugins.run.server)
+    alias(libs.plugins.paperNms)
 }
 
 apply(from = rootProject.file("gradle/merge-languages.gradle.kts"))
 
-val minecraftVersion = libs.versions.paper.get().replaceAfter(".build", "").removeSuffix(".build")
+repositories {
+    mavenCentral()
+}
+
+paperPlugin {
+    paper(libs.paper)
+    paperDescriptor()
+    jarName = "Yaminabe-Paper-${project.version}"
+}
+
+// The server's internals are used by the tests (the test server) only.
+paperNms { inTestsOnly() }
+
+tests {
+    junit(libs.junit.bom)
+    mockito(libs.mockito)
+}
 
 dependencies {
     implementation(projects.yaminabeCommon)
 
-    compileOnlyApi(libs.paper)
-    testImplementation(libs.paper)
+    testImplementation(libs.junit.jupiter)
 
-    paperweight.paperDevBundle(libs.versions.paper.get())
-}
-
-bundler {
-    copyToRootBuildDirectory("Yaminabe-Paper-${project.version}")
-    replacePluginVersionForPaper(project.version)
+    testImplementation(libs.adventure.api)
+    testImplementation(libs.adventure.minimessage)
+    testImplementation(libs.brigadier)
+    testImplementation(libs.configurate.yaml)
+    testRuntimeOnly(libs.slf4j.simple)
 }
 
 tasks {
@@ -32,7 +44,6 @@ tasks {
     }
 
     runServer {
-        minecraftVersion(minecraftVersion)
         systemProperty("com.mojang.eula.agree", "true")
         systemProperty("paper.disable-plugin-rewriting", "true")
 
