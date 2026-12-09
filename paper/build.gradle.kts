@@ -24,6 +24,7 @@ tests {
 
 dependencies {
     implementation(projects.yaminabeCommon)
+    implementation(libs.mcmsgdef)
 
     testImplementation(libs.junit.jupiter)
 
